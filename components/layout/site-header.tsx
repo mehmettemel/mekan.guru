@@ -5,15 +5,12 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { Logo } from '@/components/ui/logo';
 import { ThemeToggle } from '@/components/theme-toggle';
-import { AuthButton } from '@/components/auth/auth-button';
-import { Sparkles, HelpCircle, Map, TrendingUp, BookOpen, Mail, Menu, X } from 'lucide-react';
+import { HelpCircle, Map, Mail, Menu, TrendingUp } from 'lucide-react';
 import {
   NavigationMenu,
-  NavigationMenuContent,
   NavigationMenuItem,
   NavigationMenuLink,
   NavigationMenuList,
-  NavigationMenuTrigger,
   navigationMenuTriggerStyle,
 } from '@/components/ui/navigation-menu';
 import {
@@ -106,7 +103,6 @@ export function SiteHeader() {
 
         {/* Right Side Actions & Mobile Menu */}
         <div className="flex items-center gap-3">
-          <AuthButton />
           <div className="hidden md:block">
             <ThemeToggle />
           </div>
@@ -225,37 +221,3 @@ export function SiteHeader() {
     </header>
   );
 }
-
-// ListItem Component
-const ListItem = ({
-  className,
-  title,
-  children,
-  icon,
-  ...props
-}: React.ComponentPropsWithoutRef<'a'> & {
-  title: string;
-  icon?: React.ReactNode;
-}) => {
-  return (
-    <li>
-      <NavigationMenuLink asChild>
-        <a
-          className={cn(
-            'block select-none space-y-1 rounded-md p-3 leading-none no-underline outline-none transition-colors hover:bg-orange-50 hover:text-orange-700 focus:bg-orange-50 focus:text-orange-700 dark:hover:bg-orange-950 dark:hover:text-orange-400 dark:focus:bg-orange-950 dark:focus:text-orange-400',
-            className
-          )}
-          {...props}
-        >
-          <div className="flex items-center gap-2 text-sm font-medium leading-none">
-            {icon}
-            {title}
-          </div>
-          <p className="line-clamp-2 text-sm leading-snug text-neutral-600 dark:text-neutral-400">
-            {children}
-          </p>
-        </a>
-      </NavigationMenuLink>
-    </li>
-  );
-};

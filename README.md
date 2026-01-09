@@ -1,281 +1,243 @@
-# 🍊 mekan.guru - Community-Driven Local Recommendations
+# 🌍 mekan.guru - Kişisel Mekan Tavsiyeleri
 
-Discover authentic restaurants, cafes, and hidden gems through community-curated collections and democratic voting.
+Dünya'nın dört bir yanından gezdiğim yerlerdeki en sevdiğim mekanları, restoranları, kafeleri ve gezilecek yerleri paylaşıyorum.
 
-## 🚀 Quick Start
+## 🚀 Hızlı Başlangıç
 
 ```bash
-# 1. Install dependencies
+# 1. Bağımlılıkları yükle
 npm install
 
-# 2. Setup environment
-cp .env.example .env.local
-# Edit .env.local with your Supabase credentials
-
-# 3. Run migrations (see MIGRATION_GUIDE.md)
-# Use Supabase Dashboard → SQL Editor
-# Run: scripts/minimal-auth-setup.sql
-# Run: supabase/migrations/003_collections_schema.sql
-
-# 4. Start development server
+# 2. Geliştirme sunucusunu başlat
 npm run dev
 
-# 5. Open browser
-open http://localhost:3000
+# 3. Tarayıcıda aç
+http://localhost:3001
 ```
 
-## 📚 Documentation
+## ✨ Özellikler
 
-| Document | Purpose |
-|----------|---------|
-| **[docs/QUICK-START.md](./docs/QUICK-START.md)** | 🚀 Quick setup & usage guide |
-| **[docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md)** | 🏗️ Complete system architecture |
-| **[docs/project-overview.md](./docs/project-overview.md)** | 📖 Project overview & features |
-| **[docs/tech-stack.md](./docs/tech-stack.md)** | 🛠️ Technology stack details |
+- **📝 Markdown Tabanlı İçerik** - Tüm içerik `/content` klasöründe Markdown dosyaları olarak saklanır
+- **🌍 Çoklu Ülke & Şehir Desteği** - Türkiye, Malezya ve daha fazlası
+- **🗺️ Google Maps Entegrasyonu** - Her mekan için Maps linki
+- **🎨 Modern UI** - Tailwind CSS 4 ve shadcn/ui ile temiz tasarım
+- **🌙 Dark Mode** - Otomatik tema desteği
+- **⚡ Statik Site Generation** - Çok hızlı yükleme süreleri
+- **📱 Responsive** - Tüm cihazlarda mükemmel görünüm
 
-## ✨ Features
-
-### ✅ MVP Complete
-- **🏆 Leaderboard System**
-  - Top 20 places by city with live voting
-  - 🥇🥈🥉 Medal rankings for top 3
-  - 👍👎 Upvote/downvote buttons
-  - Weighted voting based on account age
-  - Smooth city transitions
-  - Category filtering with emojis
-
-- **📚 Collections System**
-  - User-curated lists of places
-  - Hierarchical categories (Main + Subcategories)
-  - Drag & drop place ordering
-  - Recommended items per place (e.g., "Adana Kebap", "Ayran")
-  - Search existing or create new places
-  - Smart duplicate detection
-  - Curator notes for each place
-
-- **🏪 Place Management**
-  - Auto-approved place creation (MVP)
-  - Duplicate warning system
-  - Minimal required fields (name + address)
-  - Multi-language support (Turkish/English)
-  - Vote score calculation
-
-- **🔐 Authentication**
-  - Email/password signup & signin
-  - Protected routes
-  - User profiles
-  - Role-based access
-  - Notification preferences
-  - Account stats
-
-- **Admin Dashboard**
-  - Real-time stats
-  - Places CRUD
-  - Locations CRUD
-  - Categories CRUD
-  - Collections CRUD
-  - Featured collections toggle
-
-- **Core System**
-  - Multi-language support (EN/TR)
-  - Dark mode
-  - Responsive design
-  - Location hierarchy
-  - Category system
-  - Collections database & triggers
-
-### 🔄 In Progress
-- Public collection browsing UI
-- Collection creation (user-facing)
-- Voting interface
-- Search & filters
-
-### 📋 Planned
-- User profile pages
-- Following system UI
-- Collection discovery
-- Mobile app
-- Real-time notifications
-
-## 🛠️ Tech Stack
-
-- **Framework:** Next.js 16 (App Router)
-- **Language:** TypeScript
-- **Database:** Supabase (PostgreSQL)
-- **Auth:** Supabase Auth
-- **Styling:** Tailwind CSS 4
-- **UI Components:** shadcn/ui
-- **State Management:** React Query + Zustand
-- **i18n:** next-intl
-
-## 📂 Project Structure
+## 📂 Proje Yapısı
 
 ```
-local-flavours/
+mekan.guru/
 ├── app/
-│   └── [locale]/              # Locale-based routing
-│       ├── admin/             # Admin dashboard
-│       ├── settings/          # User settings
-│       └── auth/              # Auth routes
+│   ├── page.tsx                    # Ana sayfa
+│   └── [country]/[city]/
+│       ├── page.tsx                # Şehir sayfası
+│       └── [slug]/page.tsx         # Yazı detay sayfası
 ├── components/
-│   ├── auth/                  # Auth components
-│   ├── admin/                 # Admin components
-│   └── ui/                    # shadcn/ui components
-├── lib/
-│   ├── api/                   # API functions
-│   ├── contexts/              # React contexts
-│   └── supabase/              # Supabase clients
-├── supabase/migrations/       # Database migrations
-└── scripts/                   # Utility scripts
+│   ├── ui/                         # UI componentleri
+│   └── layout/                     # Layout componentleri
+├── content/                        # Markdown içerikler
+│   ├── turkiye/
+│   │   ├── istanbul/
+│   │   │   ├── karakoy-kahvecileri.md
+│   │   │   └── cihangir-restoranlar.md
+│   │   └── ankara/
+│   │       └── kizilay-cafeler.md
+│   └── malezya/
+│       └── kuala-lumpur/
+│           └── gezilecek-yerler.md
+└── lib/
+    └── content.ts                  # Markdown okuma fonksiyonları
 ```
 
-## 🧪 Testing
+## 📝 Yeni İçerik Ekleme
 
-See **[TESTING_GUIDE.md](./TESTING_GUIDE.md)** for comprehensive testing scenarios.
+### 1. Yeni Şehir Klasörü Oluştur
 
-**Quick Test:**
 ```bash
-# 1. Start server
+mkdir -p content/turkiye/izmir
+```
+
+### 2. Markdown Dosyası Oluştur
+
+`content/turkiye/izmir/alsancak-restoranlar.md`:
+
+```markdown
+---
+title: "Alsancak'ın En İyi Restoranları"
+slug: alsancak-restoranlar
+date: 2026-01-09
+country: turkiye
+city: izmir
+description: "Alsancak'ta mutlaka yemek yemeniz gereken restoranlar"
+places:
+  - name: "Deniz Restaurant"
+    address: "Alsancak, Kordon"
+    maps: "https://maps.google.com/?q=Deniz+Restaurant+Alsancak"
+    note: "Deniz ürünleri harika. Fiyatlar uygun."
+  - name: "Kordon Balıkçısı"
+    address: "Alsancak Kordon"
+    maps: "https://maps.google.com/?q=Kordon+Balıkçısı"
+    note: "Manzara muhteşem, balık çeşitleri bol."
+---
+
+# Alsancak'ın En İyi Restoranları
+
+Alsancak, İzmir'in en canlı bölgelerinden biri. Kordon boyunca harika restoranlar var.
+
+## Neden Alsancak?
+
+- Deniz manzarası
+- Ulaşım kolay
+- Geniş menü seçenekleri
+
+İpucu: Akşam saatlerinde rezervasyon yapın!
+```
+
+### 3. Build ve Test Et
+
+```bash
+npm run build
 npm run dev
-
-# 2. Sign up
-http://localhost:3000 → Sign Up
-
-# 3. Verify email
-Check inbox → Click verification link
-
-# 4. Access admin (after setting role)
-http://localhost:3000/admin
 ```
 
-## 🔐 Admin Access
+## 🗺️ URL Yapısı
 
-```sql
--- Grant admin role to your user
-UPDATE users
-SET role = 'admin'
-WHERE email = 'your@email.com';
+```
+/                              → Ana sayfa (ülkeler + şehirler + son yazılar)
+/turkiye/istanbul              → İstanbul'daki tüm yazılar
+/turkiye/istanbul/karakoy-kahvecileri → Yazı detayı
+/malezya/kuala-lumpur          → Kuala Lumpur yazıları
 ```
 
-Then logout and login again.
+## 🛠️ Teknoloji Stack
 
-## 🗄️ Database Setup
-
-### Option 1: Supabase Dashboard (Easy)
-1. Go to Supabase Dashboard → SQL Editor
-2. Run `scripts/minimal-auth-setup.sql`
-3. Run `supabase/migrations/003_collections_schema.sql`
-
-### Option 2: Supabase CLI
-```bash
-supabase db push
-```
-
-See **[MIGRATION_GUIDE.md](./MIGRATION_GUIDE.md)** for detailed instructions.
-
-## 🔧 Environment Variables
-
-```env
-# Supabase
-NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your_anon_key
-SUPABASE_SERVICE_ROLE_KEY=your_service_key
-
-# App
-NEXT_PUBLIC_APP_URL=http://localhost:3000
-```
+- **Framework:** Next.js 15 (App Router)
+- **Language:** TypeScript
+- **Styling:** Tailwind CSS 4
+- **UI Components:** shadcn/ui (Radix UI)
+- **Content:** Markdown + gray-matter + next-mdx-remote
+- **Tema:** next-themes
+- **İkonlar:** lucide-react
+- **Animasyonlar:** framer-motion
 
 ## 📦 NPM Scripts
 
 ```bash
-npm run dev          # Start development server
-npm run build        # Build for production
-npm run start        # Start production server
-npm run lint         # Run ESLint
-npm run format       # Format code with Prettier
+npm run dev          # Geliştirme sunucusu (port 3001)
+npm run build        # Production build
+npm run start        # Production sunucu
+npm run lint         # ESLint
+npm run format       # Prettier ile formatla
 ```
 
 ## 🚢 Deployment
 
-### Vercel (Recommended)
+### Vercel (Önerilen)
 
 ```bash
-# 1. Install Vercel CLI
-npm i -g vercel
-
-# 2. Deploy
+# 1. Vercel hesabına bağlan
 vercel
 
-# 3. Set environment variables
-vercel env add NEXT_PUBLIC_SUPABASE_URL
-vercel env add NEXT_PUBLIC_SUPABASE_ANON_KEY
-# ... etc
+# 2. Deploy et
+vercel --prod
 ```
 
-### Supabase Configuration
-1. Update Site URL to production domain
-2. Add production URLs to Redirect URLs
-3. Enable email confirmation
-4. Customize email templates
+### Static Export (Alternatif)
 
-## 🤝 Contributing
+```bash
+# next.config.js'e ekle:
+# output: 'export'
 
-1. Fork the repository
-2. Create feature branch (`git checkout -b feature/amazing`)
-3. Commit changes (`git commit -m 'Add amazing feature'`)
-4. Push to branch (`git push origin feature/amazing`)
-5. Open Pull Request
+npm run build
+# out/ klasörü oluşur, istediğin yere deploy edebilirsin
+```
 
-## 📝 License
+## 🎨 Yeni Şehir Ekleme
 
-MIT License - see LICENSE file for details
+### Türkiye'den Yeni Şehir
 
-## 🆘 Support
+```bash
+mkdir content/turkiye/izmir
+# MD dosyalarını ekle
+```
 
-- **Issues:** GitHub Issues
-- **Docs:** See `/docs` folder
-- **Discord:** (Coming soon)
+### Yeni Ülke Ekleme
 
-## 🎯 Roadmap
+```bash
+mkdir -p content/ispanya/barselona
+# MD dosyalarını ekle
+```
 
-### Phase 1 - MVP (Current)
-- [x] Core platform architecture
-- [x] Authentication system
-- [x] Admin dashboard
-- [x] Collections database
-- [ ] Public collection browsing
-- [ ] Voting system
+`lib/content.ts` dosyasında `formatCityName` ve `formatCountryName` fonksiyonlarına yeni isimleri ekle:
 
-### Phase 2 - Community Features
-- [ ] User profiles
-- [ ] Following system
-- [ ] Collection discovery
-- [ ] Social sharing
-- [ ] Notifications
+```typescript
+export function formatCountryName(country: string): string {
+  const countryNames: Record<string, string> = {
+    'turkiye': 'Türkiye',
+    'malezya': 'Malezya',
+    'ispanya': 'İspanya',  // YENİ
+  };
+  return countryNames[country] || country.charAt(0).toUpperCase() + country.slice(1);
+}
+```
 
-### Phase 3 - Advanced Features
-- [ ] Flavor pairing system
-- [ ] Comparative battles
-- [ ] Mobile apps
-- [ ] Real-time updates
-- [ ] AI recommendations
+## 📊 Markdown Frontmatter
 
-## 📊 Stats
+Her MD dosyası şu frontmatter yapısına sahip olmalı:
 
-- **Collections:** User-curated place lists
-- **Voting:** Community-driven rankings
-- **Multi-language:** Full EN/TR support
-- **Scalable:** Built for global expansion
+```yaml
+---
+title: "Yazı Başlığı"              # Zorunlu
+slug: "url-slug"                   # Zorunlu, URL'de kullanılacak
+date: 2026-01-09                   # Zorunlu, YYYY-MM-DD formatında
+country: turkiye                   # Zorunlu, klasör adıyla aynı
+city: istanbul                     # Zorunlu, klasör adıyla aynı
+description: "Kısa açıklama"       # Zorunlu, SEO için
+places:                            # Opsiyonel, mekan listesi
+  - name: "Mekan Adı"
+    address: "Tam adres"
+    maps: "Google Maps URL"
+    note: "Kısa not"
+---
+```
 
-## 🙏 Acknowledgments
+## 🔧 Özelleştirme
 
-- Next.js team for the amazing framework
-- Supabase for the backend infrastructure
-- shadcn for the beautiful UI components
-- Vercel for hosting
+### Tema Renkleri
+
+`app/globals.css` dosyasından primary rengi değiştirebilirsin:
+
+```css
+--primary: 24.6 95% 53.1%; /* Turuncu renk */
+```
+
+### Font
+
+`app/layout.tsx` dosyasından fontu değiştirebilirsin.
+
+## 🙏 Katkıda Bulunma
+
+1. Fork'la
+2. Feature branch oluştur (`git checkout -b feature/yeni-sehir`)
+3. Commit at (`git commit -m 'İzmir şehri eklendi'`)
+4. Push'la (`git push origin feature/yeni-sehir`)
+5. Pull Request aç
+
+## 📝 Lisans
+
+MIT License
+
+## 💡 İpuçları
+
+- **SEO için:** Her yazıya açıklayıcı `title` ve `description` ekle
+- **Maps Linki:** Google Maps'te mekanı ara, paylaş linkini kopyala
+- **Görseller:** Markdown içinde `![Alt text](/images/foto.jpg)` ile görseller ekleyebilirsin (public/images klasörüne koy)
+- **İç Linkler:** `[İstanbul](/turkiye/istanbul)` şeklinde iç linkler kullan
 
 ---
 
-**mekan.guru** - Where personal curation meets community wisdom.
+**mekan.guru** - Gezgin notları ve mekan tavsiyeleri ✈️
 
-Built with ❤️ using Next.js, TypeScript, and Supabase.
+Built with ❤️ using Next.js 15 & Markdown
