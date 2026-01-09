@@ -1,109 +1,39 @@
-import { getTopCollections, getFeaturedCollection, getRandomTopCollections } from '@/lib/api/collections';
-import { getCategories } from '@/lib/api/categories';
-import { getCities } from '@/lib/api/locations';
-import { HeroBanner } from '@/components/home/hero-banner';
-import { ModernHero } from '@/components/home/modern-hero';
-import { CollectionFeed } from '@/components/collections/collection-feed';
-import { CollectionsLeaderboard } from '@/components/leaderboard/collections-leaderboard';
-import { Badge } from '@/components/ui/badge';
+import { getAllPosts, getCountries, getCities, formatCountryName, formatCityName } from '@/lib/content';
 import { Particles } from '@/components/ui/particles';
-import { Flame, TrendingUp } from 'lucide-react';
+import { MapPin, Calendar, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
-import { JsonLd } from '@/components/seo/json-ld';
 import type { Metadata } from 'next';
 
-interface HomePageProps {
-  searchParams: Promise<{ city?: string }>;
-}
-
 export const metadata: Metadata = {
-  title: 'mekan.guru - Türkiye\'nin En İyi Mekanları ve Restoranları',
-  description: 'Türkiye\'nin her şehrinden en iyi restoranlar, kafeler ve mekanları keşfedin. Kullanıcı koleksiyonları ile güvenilir öneriler. İstanbul, Ankara, İzmir ve daha fazlası.',
+  title: 'mekan.guru - Dünya\'dan Mekan Tavsiyeleri',
+  description: 'Türkiye ve dünyanın dört bir yanından mekan tavsiyeleri, restoranlar, kafeler ve gezilecek yerler.',
   keywords: [
     'mekan.guru',
-    'türkiye restoranlar',
-    'istanbul restoranlar',
-    'ankara mekanlar',
-    'izmir kafeler',
-    'en iyi kebapçılar',
-    'kahvaltı mekanları',
+    'mekan tavsiyeleri',
     'restoran önerileri',
-    'yemek koleksiyonları',
-    'yerel lezzetler',
-    'mekan keşfi',
-    'food guide turkey',
-    'restaurant recommendations'
+    'kafe önerileri',
+    'istanbul restoranlar',
+    'ankara kafeler',
+    'seyahat rehberi',
+    'gezgin notları',
   ],
   openGraph: {
-    title: 'mekan.guru - Türkiye\'nin En İyi Mekanları',
-    description: 'Türkiye\'nin her şehrinden en iyi restoranlar, kafeler ve mekanları keşfedin.',
+    title: 'mekan.guru - Dünya\'dan Mekan Tavsiyeleri',
+    description: 'Türkiye ve dünyanın dört bir yanından mekan tavsiyeleri.',
     type: 'website',
     locale: 'tr_TR',
     url: 'https://mekan.guru',
     siteName: 'mekan.guru',
   },
-  alternates: {
-    canonical: 'https://mekan.guru',
-  },
 };
 
-export default async function HomePage({ searchParams }: HomePageProps) {
-  const params = await searchParams;
-  const selectedCitySlug = params.city || 'all'; // Default to All Cities
-
-  // Fetch data in parallel with partial failure support
-  const results = await Promise.allSettled([
-    getFeaturedCollection(selectedCitySlug),
-    getCategories({ parent_id: null, limit: 30 }), // Get main categories
-    getTopCollections(selectedCitySlug, 50), // Get top 50 for leaderboard
-    getCities(),
-    getRandomTopCollections(selectedCitySlug, 4), // Get 4 random high-scoring collections
-  ]);
-
-  // Extract results with fallbacks
-  const featuredCollection = results[0].status === 'fulfilled' ? results[0].value : null;
-  const categories = results[1].status === 'fulfilled' ? results[1].value : [];
-  const leaderboardCollections = results[2].status === 'fulfilled' ? results[2].value : [];
-  const cities = results[3].status === 'fulfilled' ? results[3].value : [];
-  const randomFeaturedCollections = results[4].status === 'fulfilled' ? results[4].value : [];
-
-  // Log errors in development
-  if (process.env.NODE_ENV === 'development') {
-    results.forEach((result, index) => {
-      if (result.status === 'rejected') {
-        console.error(`Homepage data fetch error [${index}]:`, result.reason);
-      }
-    });
-  }
-
-  // JSON-LD structured data for homepage
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'WebSite',
-    name: 'mekan.guru',
-    description: 'Türkiye\'nin en iyi mekanlarını ve restoranlarını keşfedin',
-    url: process.env.NEXT_PUBLIC_APP_URL || 'https://mekan.guru',
-    potentialAction: {
-      '@type': 'SearchAction',
-      target: {
-        '@type': 'EntryPoint',
-        urlTemplate: `${process.env.NEXT_PUBLIC_APP_URL || 'https://mekan.guru'}/search?q={search_term_string}`
-      },
-      'query-input': 'required name=search_term_string'
-    },
-    publisher: {
-      '@type': 'Organization',
-      name: 'mekan.guru',
-      logo: {
-        '@type': 'ImageObject',
-        url: `${process.env.NEXT_PUBLIC_APP_URL || 'https://mekan.guru'}/og-image.jpg`
-      }
-    }
-  };
+export default function HomePage() {
+  const countries = getCountries();
+  const allPosts = getAllPosts().slice(0, 6); // Son 6 yazı
 
   return (
     <>
-      <JsonLd data={jsonLd} />
+      {/* Background Particles */}
       <div className="fixed inset-0 -z-10">
         <Particles
           className="absolute inset-0 h-full w-full dark:hidden"
@@ -121,93 +51,107 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         />
       </div>
 
-      {/* Modern Hero Section */}
-      <ModernHero />
-
-      {/* Best Collections Leaderboard */}
-      <section id="leaderboard" className="container mx-auto px-4 py-12">
-        <div className="mb-8">
-          <div className="mb-2 inline-flex items-center gap-2 rounded-full bg-amber-100 px-3 py-1 text-xs font-medium text-amber-700 dark:bg-amber-900/30 dark:text-amber-400">
-            <TrendingUp className="h-3.5 w-3.5" />
-            <span>Lider Tablosu</span>
-          </div>
-          <h2 className="text-2xl font-bold text-neutral-900 dark:text-neutral-50">
-            En İyi Koleksiyonlar
-          </h2>
-          <p className="mt-2 text-neutral-600 dark:text-neutral-400">
-            En çok oy alan ve güvenilen koleksiyonlar
-          </p>
-        </div>
-
-        <CollectionsLeaderboard
-          initialCollections={leaderboardCollections || []}
-          cities={cities || []}
-          categories={categories || []}
-          selectedCitySlug={selectedCitySlug}
-        />
+      {/* Hero Section */}
+      <section className="container mx-auto px-4 py-20 text-center">
+        <h1 className="text-5xl font-bold text-neutral-900 dark:text-neutral-50 md:text-6xl">
+          mekan.guru
+        </h1>
+        <p className="mt-4 text-xl text-neutral-600 dark:text-neutral-400 md:text-2xl">
+          Dünya'dan mekan tavsiyeleri
+        </p>
+        <p className="mt-2 text-neutral-500 dark:text-neutral-500">
+          Gezdiğim yerlerdeki en sevdiğim mekanları sizinle paylaşıyorum
+        </p>
       </section>
-      
-      {/* Hero Banner - Featured Collection */}
-      {featuredCollection && (
-        <section className="container mx-auto px-4 py-8">
-          <HeroBanner collection={featuredCollection as any} />
-        </section>
-      )}
 
-      {/* Top Collections Feed */}
+      {/* Countries & Cities Grid */}
       <section className="container mx-auto px-4 py-12">
-        <div className="mb-8 flex items-center justify-between">
-          <div>
-            <div className="mb-2 inline-flex items-center gap-2 rounded-full bg-orange-100 px-3 py-1 text-xs font-medium text-orange-700 dark:bg-orange-900/30 dark:text-orange-400">
-              <Flame className="h-3.5 w-3.5" />
-              <span>Haftanın En Popülerleri</span>
-            </div>
-            <h2 className="text-3xl font-bold text-neutral-900 dark:text-neutral-50">
-              Öne Çıkan Koleksiyonlar
-            </h2>
-            <p className="mt-2 text-neutral-600 dark:text-neutral-400">
-              Topluluğun en çok beğendiği mekan listeleri
-            </p>
-          </div>
-        </div>
+        <h2 className="mb-8 text-3xl font-bold text-neutral-900 dark:text-neutral-50">
+          Ülkeler ve Şehirler
+        </h2>
 
-        <CollectionFeed collections={randomFeaturedCollections.map(c => ({...c, places_count: c.places_count || 0})) as any} />
+        <div className="space-y-12">
+          {countries.map((country) => {
+            const cities = getCities(country);
+            return (
+              <div key={country}>
+                <h3 className="mb-4 text-2xl font-semibold text-neutral-800 dark:text-neutral-200">
+                  {formatCountryName(country)}
+                </h3>
+                <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+                  {cities.map((city) => (
+                    <Link
+                      key={city}
+                      href={`/${country}/${city}`}
+                      className="group relative overflow-hidden rounded-xl border border-neutral-200 bg-white p-6 transition-all hover:border-orange-500 hover:shadow-lg dark:border-neutral-800 dark:bg-neutral-900 dark:hover:border-orange-500"
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-orange-100 text-orange-600 dark:bg-orange-900/30 dark:text-orange-400">
+                          <MapPin className="h-6 w-6" />
+                        </div>
+                        <div>
+                          <h4 className="text-lg font-semibold text-neutral-900 dark:text-neutral-50">
+                            {formatCityName(city)}
+                          </h4>
+                          <p className="text-sm text-neutral-500 dark:text-neutral-400">
+                            Tavsiyeleri görüntüle
+                          </p>
+                        </div>
+                      </div>
+                      <ArrowRight className="absolute right-4 top-6 h-5 w-5 text-neutral-400 transition-transform group-hover:translate-x-1 group-hover:text-orange-500" />
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+        </div>
       </section>
 
-      {/* Categories Section */}
-      {categories && categories.length > 0 && (
-        <section className="border-y border-neutral-200 bg-neutral-50 py-12 dark:border-neutral-800 dark:bg-neutral-950">
+      {/* Latest Posts */}
+      {allPosts.length > 0 && (
+        <section className="border-t border-neutral-200 bg-neutral-50 py-12 dark:border-neutral-800 dark:bg-neutral-950">
           <div className="container mx-auto px-4">
-            <div className="mb-8">
-              <h2 className="text-2xl font-bold text-neutral-900 dark:text-neutral-50">
-                Kategorilere Göre Keşfet
-              </h2>
-              <p className="mt-2 text-neutral-600 dark:text-neutral-400">
-                İlgilendiğin kategorideki mekanları bul
-              </p>
-            </div>
+            <h2 className="mb-8 text-3xl font-bold text-neutral-900 dark:text-neutral-50">
+              Son Yazılar
+            </h2>
 
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
-              {categories.map((category) => (
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {allPosts.map((post) => (
                 <Link
-                  key={category.id}
-                  href={`/kategoriler/${category.slug}`}
-                  className="group"
+                  key={post.slug}
+                  href={`/${post.country}/${post.city}/${post.slug}`}
+                  className="group overflow-hidden rounded-xl border border-neutral-200 bg-white transition-all hover:border-orange-500 hover:shadow-lg dark:border-neutral-700 dark:bg-neutral-900 dark:hover:border-orange-500"
                 >
-                  <Badge
-                    variant="outline"
-                    className="w-full cursor-pointer justify-center border-neutral-300 bg-white px-4 py-3 text-sm transition-all hover:border-orange-500 hover:bg-orange-50 hover:text-orange-700 dark:border-neutral-700 dark:bg-neutral-900 dark:hover:border-orange-500 dark:hover:bg-orange-950 dark:hover:text-orange-400"
-                  >
-                    {category.names?.tr || category.slug}
-                  </Badge>
+                  <div className="p-6">
+                    <div className="mb-3 flex items-center gap-2 text-sm text-neutral-500 dark:text-neutral-400">
+                      <MapPin className="h-4 w-4" />
+                      <span>{formatCityName(post.city)}</span>
+                      <span>•</span>
+                      <Calendar className="h-4 w-4" />
+                      <span>{new Date(post.date).toLocaleDateString('tr-TR')}</span>
+                    </div>
+
+                    <h3 className="mb-2 text-xl font-semibold text-neutral-900 group-hover:text-orange-600 dark:text-neutral-50 dark:group-hover:text-orange-400">
+                      {post.title}
+                    </h3>
+
+                    <p className="text-neutral-600 dark:text-neutral-400">
+                      {post.description}
+                    </p>
+
+                    {post.places && post.places.length > 0 && (
+                      <div className="mt-4 flex items-center gap-2 text-sm text-neutral-500 dark:text-neutral-400">
+                        <span className="font-medium">{post.places.length} mekan</span>
+                      </div>
+                    )}
+                  </div>
                 </Link>
               ))}
             </div>
           </div>
         </section>
       )}
-
-     
     </>
   );
 }

@@ -5,8 +5,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { Logo } from '@/components/ui/logo';
 import { ThemeToggle } from '@/components/theme-toggle';
-import { AuthButton } from '@/components/auth/auth-button';
-import { Sparkles, HelpCircle, Map, TrendingUp, BookOpen, Mail, Menu, X } from 'lucide-react';
+import { HelpCircle, Map, Mail, Menu, TrendingUp } from 'lucide-react';
 import {
   NavigationMenu,
   NavigationMenuContent,
@@ -106,7 +105,6 @@ export function SiteHeader() {
 
         {/* Right Side Actions & Mobile Menu */}
         <div className="flex items-center gap-3">
-          <AuthButton />
           <div className="hidden md:block">
             <ThemeToggle />
           </div>
