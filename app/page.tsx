@@ -57,7 +57,7 @@ export default function HomePage() {
           mekan.guru
         </h1>
         <p className="mt-4 text-xl text-neutral-600 dark:text-neutral-400 md:text-2xl">
-          Dünya'dan mekan tavsiyeleri
+          Dünya&apos;dan mekan tavsiyeleri
         </p>
         <p className="mt-2 text-neutral-500 dark:text-neutral-500">
           Gezdiğim yerlerdeki en sevdiğim mekanları sizinle paylaşıyorum
